@@ -82,6 +82,41 @@ devenv update --data "character=Alt Cunningham"     # for an existing project
 The answer is kept in the copier answers file and `.env` beside the compose file,
 where agents cannot write. Inside, the container's hostname is the project's slug.
 
+## Watching issues
+
+`devenv watch` goes through every running project and looks at its upstream
+repository on GitHub: the fork's parent, or the fork itself when it has none. When
+the watched user has opened an issue or pull request, or commented on one, since
+the last look, it starts that project's agent on them. The agent replies on GitHub
+or opens a pull request, as its `CLAUDE.md` says. Where it would normally ask, it
+asks on the issue instead.
+
+The agent takes instructions only from the watched user, `karnull` unless
+`DEVENV_WATCH_USER` says otherwise. Anything anyone else writes is ignored, unless
+the watched user refers to it and says it should be considered.
+
+The checking is done with `gh` and costs no tokens; Claude only starts when there
+is something to act on. The first run picks up the open issues and pull requests
+the watched user has written on. After that, each run picks up what is new since
+the run before, even when the run before failed, so a broken issue is tried once
+rather than on every run. When each project was last checked is kept in
+`~/.local/state/devenv`, or in `DEVENV_STATE` when it is set.
+
+GitHub cannot reach the host to say something changed, so the watch runs on a
+schedule. Every ten minutes from cron:
+
+```
+*/10 * * * * PATH=/usr/local/bin:/usr/bin:/bin:$HOME/.local/bin devenv watch
+```
+
+The `PATH` needs to find `devenv` and `docker`. Containers that are stopped are
+skipped, and a project whose last run is still going is left alone until it
+finishes.
+
+Its sessions run in auto permission mode, with nobody there to approve
+anything, so a push or pull request the permission check holds back does not
+happen.
+
 ## Where things live
 
 ```
