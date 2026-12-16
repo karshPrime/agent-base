@@ -528,9 +528,8 @@ label() {
 }
 
 remote_session() {
-    local name remote started status
-    name=$(character)
-    remote=(docker exec -w "$PROJECT_DIR" "$CONTAINER" claude remote-control --permission-mode auto --name "${name:-$CONTAINER}")
+    local remote started status
+    remote=(docker exec -w "$PROJECT_DIR" "$CONTAINER" claude remote-control --permission-mode auto --name "$PROJECT")
     # --continue fails at once when nothing was recorded here recently; a later failure is a session ending
     started=$SECONDS
     "${remote[@]}" --continue && exit
