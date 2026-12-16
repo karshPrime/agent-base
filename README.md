@@ -92,16 +92,15 @@ session:
 .shard/Dockerfile       what the container image is built from
 ```
 
-The `character` answer names the remote connection that `d claude-remote`
-opens, such as `Alt Cunningham`; without one the connection takes the container's
-name. Only a short name is accepted.
+`d claude-remote` names its session after the project's folder, so the session
+list on claude.ai shows which project each one belongs to. It reattaches to the
+remote session it last ran in the project's folder, when there is one from the
+last few hours, so restarting or updating a container does not lose it.
+Otherwise it starts a new session and says so. Its sessions run in auto
+permission mode.
 
-`d claude-remote` reattaches to the remote session it last ran in the project's
-folder, when there is one from the last few hours, so restarting or updating a
-container does not lose it. Otherwise it starts a new session and says so. Its
-sessions run in auto permission mode.
-
-The character also signs every commit made in the container. `Alt Cunningham`
+The `character` answer signs every commit made in the container, and `d list`
+shows it beside the project. Only a short name is accepted. `Alt Cunningham`
 commits as `Alt Cunningham <alt-cunningham@kaerosol.bot>`. Without a character,
 commits are signed `agent <agent@kaerosol.bot>`. Your own `~/.gitconfig` is
 never mounted, so its identity and settings stay on the host.
